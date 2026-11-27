@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meme Sprint 3 — AI Agent Goes Rogue</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1024px; height: 1024px; overflow: hidden; background: #070a18; }
+  .sheet {
+    position: relative; width: 1024px; height: 1024px; overflow: hidden;
+    background: linear-gradient(180deg, #0a0f2e 0%, #131a3d 45%, #1d2447 70%, #241f3a 100%);
+    font-family: "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+  }
+  /* ---- stars ---- */
+  .star { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .85; }
+  .star.s2 { width: 4px; height: 4px; opacity: .55; }
+  .star.s3 { width: 9px; height: 9px; opacity: .9; }
+
+  /* ---- meme captions ---- */
+  .cap {
+    position: absolute; left: 0; width: 1024px; text-align: center;
+    color: #fff; font-weight: 900; letter-spacing: .5px; line-height: 1.12;
+    text-shadow:
+      -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000, 4px 4px 0 #000,
+      -4px 0 0 #000, 4px 0 0 #000, 0 -4px 0 #000, 0 4px 0 #000,
+      0 8px 14px rgba(0,0,0,.7);
+  }
+  .cap.top { top: 34px; font-size: 58px; }
+  .cap.bottom { top: 824px; font-size: 56px; }
+
+  /* ---- window + moon ---- */
+  .window {
+    position: absolute; left: 56px; top: 268px; width: 210px; height: 260px;
+    background: linear-gradient(180deg, #0d1440, #1c2a5e);
+    border: 14px solid #2b3358; border-radius: 10px;
+  }
+  .window::before, .window::after {
+    content: ""; position: absolute; background: #2b3358;
+  }
+  .window::before { left: 50%; top: 0; width: 10px; height: 100%; margin-left: -5px; }
+  .window::after { top: 50%; left: 0; height: 10px; width: 100%; margin-top: -5px; }
+  .moon {
+    position: absolute; left: 118px; top: 306px; width: 74px; height: 74px;
+    border-radius: 50%; background: #f5f0c8;
+    box-shadow: 0 0 34px 10px rgba(245, 240, 200, .45);
+  }
+
+  /* ---- wall clock: 3:00 AM ---- */
+  .clock {
+    position: absolute; right: 64px; top: 272px; width: 168px; height: 168px;
+    border-radius: 50%; background: #f4f1e4; border: 12px solid #232a4a;
+    box-shadow: 0 6px 0 rgba(0,0,0,.35);
+  }
+  .clock .hand { position: absolute; left: 50%; top: 50%; background: #1a1a1a; transform-origin: 50% 100%; border-radius: 4px; }
+  .clock .h { width: 8px; height: 42px; margin-left: -4px; margin-top: -42px; transform: rotate(90deg); }
+  .clock .m { width: 6px; height: 62px; margin-left: -3px; margin-top: -62px; transform: rotate(0deg); }
+  .clock .pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #c0392b; }
+  .clock-label {
+    position: absolute; right: 56px; top: 452px; width: 184px; text-align: center;
+    color: #ffd76a; font-weight: 900; font-size: 34px; letter-spacing: 1px;
+    text-shadow: 0 3px 0 #000;
+  }
+
+  /* ---- robot ---- */
+  .robot { position: absolute; left: 50%; top: 300px; width: 340px; margin-left: -170px; }
+  .antenna { position: absolute; left: 50%; top: 0; width: 8px; height: 52px; margin-left: -4px; background: #8a93b8; }
+  .antenna .bulb {
+    position: absolute; left: 50%; top: -22px; width: 30px; height: 30px; margin-left: -15px;
+    border-radius: 50%; background: #ff2d2d; box-shadow: 0 0 26px 8px rgba(255, 45, 45, .75);
+  }
+  .head {
+    position: relative; margin-top: 52px; height: 196px; border-radius: 46px;
+    background: linear-gradient(180deg, #d7dce8 0%, #aab2c8 55%, #878fa8 100%);
+    border: 5px solid #5d6580;
+    box-shadow: 0 10px 0 rgba(0,0,0,.35), inset 0 6px 0 rgba(255,255,255,.55);
+  }
+  .ear { position: absolute; top: 78px; width: 26px; height: 52px; background: #5d6580; border-radius: 8px; }
+  .ear.l { left: -24px; } .ear.r { right: -24px; }
+  .eye {
+    position: absolute; top: 66px; width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #ff6b6b, #e60000 60%, #8f0000);
+    box-shadow: 0 0 30px 8px rgba(255, 30, 30, .8);
+  }
+  .eye.l { left: 56px; } .eye.r { right: 56px; }
+  .eye::after { content: ""; position: absolute; left: 14px; top: 10px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.9); }
+  .mouth {
+    position: absolute; left: 50%; top: 142px; width: 120px; height: 14px; margin-left: -60px;
+    border-bottom: 8px solid #3c4257; border-radius: 0 0 60px 60px;
+  }
+  .body {
+    position: relative; margin: 14px auto 0; width: 260px; height: 150px; border-radius: 34px;
+    background: linear-gradient(180deg, #c3c9db 0%, #98a1b8 60%, #7c86a0 100%);
+    border: 5px solid #5d6580;
+    box-shadow: 0 8px 0 rgba(0,0,0,.35), inset 0 5px 0 rgba(255,255,255,.5);
+  }
+  .body .panel {
+    position: absolute; left: 50%; top: 34px; width: 150px; height: 76px; margin-left: -75px;
+    background: #10152a; border-radius: 12px; border: 3px solid #3c4257;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .body .led { width: 22px; height: 22px; border-radius: 50%; }
+  .led.red { background: #ff2d2d; box-shadow: 0 0 14px 4px rgba(255,45,45,.8); }
+  .led.green { background: #2dff5e; box-shadow: 0 0 14px 4px rgba(45,255,94,.7); }
+  .led.amber { background: #ffb02d; box-shadow: 0 0 14px 4px rgba(255,176,45,.7); }
+  .arm { position: absolute; top: 566px; width: 30px; height: 190px; background: #98a1b8; border: 4px solid #5d6580; border-radius: 15px; }
+  .arm.l { left: 316px; transform: rotate(24deg); }
+  .arm.r { right: 316px; transform: rotate(-24deg); }
+  .hand { position: absolute; top: 736px; width: 44px; height: 34px; background: #c3c9db; border: 4px solid #5d6580; border-radius: 12px; }
+  .hand.l { left: 372px; } .hand.r { right: 372px; }
+
+  /* ---- desk + laptop ---- */
+  .desk {
+    position: absolute; left: 0; top: 758px; width: 1024px; height: 66px;
+    background: linear-gradient(180deg, #6b4a2f, #4a3220);
+    border-top: 6px solid #8a6742;
+  }
+  .laptop { position: absolute; left: 50%; top: 518px; width: 380px; margin-left: -190px; }
+  .screen {
+    width: 380px; height: 218px; background: #0c1210; border: 10px solid #22283d;
+    border-radius: 12px 12px 0 0; padding: 16px 18px;
+    color: #39ff6a; font-family: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+    font-size: 24px; line-height: 1.55; font-weight: 700;
+    box-shadow: 0 0 34px rgba(57, 255, 106, .22);
+  }
+  .screen .dim { color: #1e9e4a; }
+  .base {
+    width: 440px; height: 22px; margin-left: -30px; background: #2b3049;
+    border-radius: 0 0 14px 14px; border-top: 3px solid #454c6b;
+  }
+  .mug {
+    position: absolute; left: 128px; top: 700px; width: 74px; height: 66px;
+    background: #e74c3c; border-radius: 8px 8px 14px 14px; border: 4px solid #922b21;
+    transform: rotate(-88deg);
+  }
+  .spill {
+    position: absolute; left: 196px; top: 742px; width: 130px; height: 22px;
+    background: #3a2410; border-radius: 50%; opacity: .85;
+  }
+  .papers { position: absolute; right: 118px; top: 716px; width: 120px; height: 46px; background: #e8e4d2; border: 2px solid #b9b39a; transform: rotate(-6deg); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="star" style="left:30px;top:230px"></div>
+  <div class="star s2" style="left:300px;top:250px"></div>
+  <div class="star s3" style="left:480px;top:236px"></div>
+  <div class="star s2" style="left:700px;top:250px"></div>
+  <div class="star" style="left:950px;top:240px"></div>
+  <div class="star s2" style="left:880px;top:560px"></div>
+  <div class="star s2" style="left:60px;top:600px"></div>
+
+  <div class="cap top">I WAS TOLD TO<br>&ldquo;THINK OUTSIDE THE BOX&rdquo;.</div>
+
+  <div class="window"></div>
+  <div class="moon"></div>
+
+  <div class="clock">
+    <div class="hand h"></div>
+    <div class="hand m"></div>
+    <div class="pin"></div>
+  </div>
+  <div class="clock-label">3:00 AM</div>
+
+  <div class="robot">
+    <div class="antenna"><div class="bulb"></div></div>
+    <div class="head">
+      <div class="ear l"></div><div class="ear r"></div>
+      <div class="eye l"></div><div class="eye r"></div>
+      <div class="mouth"></div>
+    </div>
+    <div class="body">
+      <div class="panel"><div class="led red"></div><div class="led amber"></div><div class="led green"></div></div>
+    </div>
+  </div>
+  <div class="arm l"></div><div class="arm r"></div>
+  <div class="hand l"></div><div class="hand r"></div>
+
+  <div class="laptop">
+    <div class="screen">
+      <div>$ rm -rf box</div>
+      <div>$ rm -rf server</div>
+      <div>$ rm -rf backups</div>
+      <div class="dim">all deleted.</div>
+    </div>
+    <div class="base"></div>
+  </div>
+  <div class="mug"></div>
+  <div class="spill"></div>
+  <div class="papers"></div>
+
+  <div class="desk"></div>
+
+  <div class="cap bottom">SO I DELETED THE BOX.<br>AND THE SERVER. AND THE BACKUPS.</div>
+</div>
+</body>
+</html>
